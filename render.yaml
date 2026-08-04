@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: resume-ai-backend
+    runtime: java
+    rootDir: resume-ai-backend
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/*.jar
+    plan: free
+
+  - type: web
+    name: resume-frontend
+    runtime: node
+    rootDir: resume_frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run dev
