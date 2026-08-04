@@ -1,11 +1,21 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaUser } from "react-icons/fa";
+import { loginUser, registerUser } from "../services/authService";
 
 function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isLogin, setIsLogin] = useState(true);
+
+  // Check URL query param to decide which tab to show initially
+  useEffect(() => {
+    const mode = searchParams.get("mode");
+    if (mode === "signup") {
+      setIsLogin(false);
+    }
+  }, [searchParams]);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -30,74 +40,103 @@ function Login() {
   };
 
   const handleLoginSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!loginData.email || !loginData.password) {
-      toast.error("Please fill in all fields!");
-      return;
-    }
+  if (!loginData.email || !loginData.password) {
+    toast.error("Please fill in all fields!");
+    return;
+  }
 
-    try {
-      setLoading(true);
-      // Store login state in localStorage for now (no backend auth yet)
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ email: loginData.email, name: loginData.email.split("@")[0] })
-      );
-      window.dispatchEvent(new Event("auth-change"));
-      toast.success("Login Successful! 🎉", {
-        duration: 2000,
-        position: "top-center",
-      });
-      setTimeout(() => {
-        navigate("/");
-      }, 1000);
-    } catch (error) {
-      toast.error("Login failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    setLoading(true);
 
-  const handleSignupSubmit = async (e) => {
-    e.preventDefault();
+    const response = await loginUser({
+      email: loginData.email,
+      password: loginData.password,
+    });
 
-    if (!signupData.name || !signupData.email || !signupData.password || !signupData.confirmPassword) {
-      toast.error("Please fill in all fields!");
-      return;
-    }
+    localStorage.setItem("token", response.data.token);
 
-    if (signupData.password !== signupData.confirmPassword) {
-      toast.error("Passwords do not match!");
-      return;
-    }
+    toast.success("Login Successful 🎉", {
+      duration: 2000,
+      position: "top-center",
+    });
 
-    if (signupData.password.length < 6) {
-      toast.error("Password must be at least 6 characters!");
-      return;
-    }
+    window.dispatchEvent(new Event("auth-change"));
 
-    try {
-      setLoading(true);
-      // Store signup state in localStorage for now (no backend auth yet)
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ email: signupData.email, name: signupData.name })
-      );
-      window.dispatchEvent(new Event("auth-change"));
-      toast.success("Account Created Successfully! 🎉", {
-        duration: 2000,
-        position: "top-center",
-      });
-      setTimeout(() => {
-        navigate("/");
-      }, 1000);
-    } catch (error) {
-      toast.error("Signup failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    setTimeout(() => {
+      navigate("/");
+    }, 1000);
+
+  } catch (error) {
+
+    toast.error(
+      error.response?.data?.message || "Invalid Email or Password"
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleSignupSubmit = async (e) => {
+  e.preventDefault();
+
+  if (
+    !signupData.name ||
+    !signupData.email ||
+    !signupData.password ||
+    !signupData.confirmPassword
+  ) {
+    toast.error("Please fill in all fields!");
+    return;
+  }
+
+  if (signupData.password !== signupData.confirmPassword) {
+    toast.error("Passwords do not match!");
+    return;
+  }
+
+  if (signupData.password.length < 6) {
+    toast.error("Password must be at least 6 characters!");
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    // Register User
+    await registerUser({
+      name: signupData.name,
+      email: signupData.email,
+      password: signupData.password,
+    });
+
+    // Auto Login
+    const loginResponse = await loginUser({
+      email: signupData.email,
+      password: signupData.password,
+    });
+
+    // Save JWT Token
+    localStorage.setItem("token", loginResponse.data.token);
+
+    window.dispatchEvent(new Event("auth-change"));
+
+    toast.success("Account Created Successfully 🎉");
+
+    navigate("/");
+
+  } catch (error) {
+
+    toast.error(
+      error.response?.data?.message || "Registration Failed"
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-base-200 px-4 py-10">

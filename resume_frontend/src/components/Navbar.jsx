@@ -1,22 +1,34 @@
 import React, { useState, useEffect } from "react";
+import { FaSun, FaMoon } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 
 function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "night");
   const navigate = useNavigate();
+
+  // Apply theme on mount and when it changes
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "night" ? "light" : "night"));
+  };
 
   // Check login state on mount
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    setIsLoggedIn(!!storedUser);
-  }, []);
+  const token = localStorage.getItem("token");
+  setIsLoggedIn(!!token);
+}, []);
 
   // Listen for login/logout events (from Login page or other tabs)
   useEffect(() => {
     const handleAuthChange = () => {
-      const storedUser = localStorage.getItem("user");
-      setIsLoggedIn(!!storedUser);
-    };
+  const token = localStorage.getItem("token");
+  setIsLoggedIn(!!token);
+};
 
     window.addEventListener("storage", handleAuthChange);
     window.addEventListener("auth-change", handleAuthChange);
@@ -27,10 +39,14 @@ function Navbar() {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
-    navigate("/");
-  };
+  localStorage.removeItem("token");
+
+  window.dispatchEvent(new Event("auth-change"));
+
+  setIsLoggedIn(false);
+
+  navigate("/");
+};
 
   return (
     <div className="navbar shadow bg-base-100">
@@ -84,7 +100,18 @@ function Navbar() {
           </li>
         </ul>
       </div>
-      <div className="navbar-end">
+      <div className="navbar-end gap-2">
+        <button
+          onClick={toggleTheme}
+          className="btn btn-ghost btn-circle text-lg swap swap-rotate"
+          title={theme === "night" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        >
+          {theme === "night" ? (
+            <FaSun className="text-yellow-400" />
+          ) : (
+            <FaMoon className="text-indigo-500" />
+          )}
+        </button>
         {isLoggedIn ? (
           <button onClick={handleLogout} className="btn btn-primary">
             Logout
