@@ -1,13 +1,6 @@
 import React from "react";
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// PDF-SAFE PROFESSIONAL RESUME TEMPLATE
-// ─────────────────────────────────────────────────────────────────────────────
-// Matches the reference: black & white, serif body, dash bullets, pipe-separated
-// contact bar, bold section headers with full-width underline.
-// ALL styles are inline — guaranteed html2canvas → PDF fidelity.
-// NO Tailwind, NO SVG icons, NO external CSS.
-// ═══════════════════════════════════════════════════════════════════════════════
+
 
 const Resume = ({ data }) => {
   if (!data) return <p style={{ textAlign: "center", color: "#94a3b8" }}>No data available</p>;
