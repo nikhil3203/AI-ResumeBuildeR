@@ -1,7 +1,4 @@
 
-
-
-
 import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { FaBrain, FaTrash, FaPaperPlane, FaPlusCircle, FaDownload } from "react-icons/fa";
