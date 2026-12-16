@@ -82,7 +82,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // Frontend URL ko origin allow karein
-        // configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedOrigins(List.of("https://ai-resume-builde-r.vercel.app"));
         configuration.setAllowedOriginPatterns(List.of("*"));
 
         // Saare required HTTP methods allow karein
