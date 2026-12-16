@@ -1,15 +1,32 @@
-FROM eclipse-temurin:17-jdk AS build
+
+# Stage 1: Build application
+FROM maven:3.9.9-eclipse-temurin-21 AS build
+
 WORKDIR /app
 
+# Copy Maven configuration
+COPY pom.xml .
+COPY mvnw .
 COPY .mvn .mvn
-COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw dependency:go-offline
 
-COPY src src
-RUN ./mvnw clean package -DskipTests
+# Copy source code
+COPY src ./src
 
-FROM eclipse-temurin:17-jre
+# Build Spring Boot application
+RUN chmod +x mvnw && ./mvnw clean package -DskipTests
+
+# Stage 2: Run application
+FROM eclipse-temurin:21-jre
+
 WORKDIR /app
+
+# Copy generated JAR
 COPY --from=build /app/target/*.jar app.jar
 
-CMD ["sh", "-c", "java -jar app.jar"]
+# Render provides PORT dynamically
+ENV PORT=8080
+
+EXPOSE 8080
+
+# Start Spring Boot application
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
